@@ -1,0 +1,76 @@
+import contextlib
+import io
+import json
+import os
+import tempfile
+import unittest
+
+from ctfnotes.cli import main
+
+
+class CliTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old = os.getcwd()
+        os.chdir(self.tmp.name)
+
+    def tearDown(self):
+        os.chdir(self.old)
+        self.tmp.cleanup()
+
+    def run_cli(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_full_flow(self):
+        self.assertEqual(self.run_cli("init", "Demo")[0], 0)
+        self.assertEqual(self.run_cli("add", "Baby RSA", "-c", "crypto", "-p", "100")[0], 0)
+        self.assertEqual(self.run_cli("note", "baby rsa", "n", "is", "tiny")[0], 0)
+        code, out, _ = self.run_cli("solve", "baby rsa", "flag{ok}")
+        self.assertEqual(code, 0)
+        self.assertIn("+100", out)
+        _, out, _ = self.run_cli("list", "--json")
+        rows = json.loads(out)
+        self.assertEqual(rows[0]["flag"], "flag{ok}")
+        self.assertEqual(rows[0]["notes"][0]["text"], "n is tiny")
+
+    def test_error_exit_code(self):
+        code, _, err = self.run_cli("list")
+        self.assertEqual(code, 1)
+        self.assertIn("ctfnotes init", err)
+
+    def test_report_to_file_without_flags(self):
+        self.run_cli("init", "Demo")
+        self.run_cli("add", "a", "-p", "10")
+        self.run_cli("solve", "a", "flag{secret}")
+        self.run_cli("report", "--no-flags", "-o", "out.md")
+        with open("out.md") as handle:
+            text = handle.read()
+        self.assertIn("# Demo", text)
+        self.assertNotIn("flag{secret}", text)
+
+    def test_stats_json(self):
+        self.run_cli("init", "Demo")
+        self.run_cli("add", "a", "-c", "web", "-p", "10")
+        _, out, _ = self.run_cli("stats", "--json")
+        self.assertEqual(json.loads(out)["overall"]["total"], 1)
+
+    def test_status_command(self):
+        self.run_cli("init", "Demo")
+        self.run_cli("add", "a")
+        self.assertEqual(self.run_cli("status", "a", "stuck")[0], 0)
+        _, out, _ = self.run_cli("list", "--status", "stuck")
+        self.assertIn("a", out)
+
+    def test_rm(self):
+        self.run_cli("init", "Demo")
+        self.run_cli("add", "a")
+        self.run_cli("rm", "a")
+        _, out, _ = self.run_cli("list")
+        self.assertEqual(out, "")
+
+
+if __name__ == "__main__":
+    unittest.main()
