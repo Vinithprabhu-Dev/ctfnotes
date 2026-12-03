@@ -77,6 +77,15 @@ class CliTests(unittest.TestCase):
         self.run_cli("init", "Demo")
         self.assertEqual(self.run_cli("writeup", "nope")[0], 1)
 
+    def test_flag_format_warning_still_records(self):
+        self.run_cli("init", "Demo", "--flag-format", "picoCTF{...}")
+        self.run_cli("add", "a")
+        code, _, err = self.run_cli("solve", "a", "flag{wrong}")
+        self.assertEqual(code, 0)
+        self.assertIn("does not match", err)
+        _, _, err = self.run_cli("solve", "a", "picoCTF{right}")
+        self.assertEqual(err, "")
+
     def test_rm(self):
         self.run_cli("init", "Demo")
         self.run_cli("add", "a")

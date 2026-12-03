@@ -79,6 +79,13 @@ class ChallengeTests(unittest.TestCase):
         self.assertEqual([s for s, _ in ch.listing(data, status="solved")], ["c"])
         self.assertEqual([s for s, _ in ch.listing(data, category="WEB")], ["b", "a"])
 
+    def test_flag_matches(self):
+        self.assertTrue(ch.flag_matches("picoCTF{...}", "picoCTF{abc}"))
+        self.assertFalse(ch.flag_matches("picoCTF{...}", "picoCTF{}"))
+        self.assertFalse(ch.flag_matches("picoCTF{...}", "flag{abc}"))
+        self.assertFalse(ch.flag_matches("picoCTF{...}", "picoCTF{abc"))
+        self.assertTrue(ch.flag_matches("exact", "exact"))
+
     def test_remove(self):
         data = fresh()
         ch.add(data, "a")
