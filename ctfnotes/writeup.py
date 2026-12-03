@@ -16,6 +16,12 @@ def challenge_section(chal, include_flag=True):
     if chal["status"] == "solved" and include_flag and chal["flag"]:
         lines.append("- Flag: `%s`" % chal["flag"])
     lines.append("")
+    if chal.get("files"):
+        lines.append("### Files")
+        lines.append("")
+        for item in chal["files"]:
+            lines.append("- [%s](%s)" % (item["path"].rsplit("/", 1)[-1], item["path"]))
+        lines.append("")
     if chal["notes"]:
         lines.append("### Notes")
         lines.append("")
