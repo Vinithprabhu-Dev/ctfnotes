@@ -64,6 +64,19 @@ class CliTests(unittest.TestCase):
         _, out, _ = self.run_cli("list", "--status", "stuck")
         self.assertIn("a", out)
 
+    def test_writeup_file(self):
+        self.run_cli("init", "Demo")
+        self.run_cli("add", "Baby RSA", "-c", "crypto")
+        self.run_cli("note", "baby rsa", "factor n")
+        code, out, _ = self.run_cli("writeup", "baby rsa")
+        self.assertEqual(code, 0)
+        with open(os.path.join("writeups", "baby-rsa.md")) as handle:
+            self.assertIn("factor n", handle.read())
+
+    def test_writeup_unknown(self):
+        self.run_cli("init", "Demo")
+        self.assertEqual(self.run_cli("writeup", "nope")[0], 1)
+
     def test_rm(self):
         self.run_cli("init", "Demo")
         self.run_cli("add", "a")
