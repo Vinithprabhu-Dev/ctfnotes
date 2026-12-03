@@ -7,7 +7,7 @@ import sys
 
 from . import __version__
 from . import challenges as ch
-from . import importer, store
+from . import importer, store, timer
 from .writeup import challenge_section, event_report
 
 
@@ -69,7 +69,8 @@ def cmd_list(args):
         print(json.dumps([dict(chal, slug=slug) for slug, chal in rows], indent=2))
         return
     for slug, chal in rows:
-        print("%-8s %-8s %5d  %s" % (chal["status"], chal["category"], chal["points"], slug))
+        spent = timer.fmt(chal["seconds"]) if chal.get("seconds") else ""
+        print("%-8s %-8s %5d  %-24s %s" % (chal["status"], chal["category"], chal["points"], slug, spent))
 
 
 def cmd_stats(args):
@@ -117,6 +118,20 @@ def cmd_import(args):
     added, skipped = importer.import_into(data, importer.parse(text))
     store.save(root, data)
     print("added %d, skipped %d already present" % (len(added), len(skipped)))
+
+
+def cmd_start(args):
+    root, data = _open()
+    timer.start(data, args.name)
+    store.save(root, data)
+
+
+def cmd_stop(args):
+    root, data = _open()
+    chal, seconds = timer.stop(data)
+    store.save(root, data)
+    label = chal["name"] if chal else "removed challenge"
+    print("%s: +%s" % (label, timer.fmt(seconds)))
 
 
 def build_parser():
@@ -183,6 +198,13 @@ def build_parser():
     p = sub.add_parser("import", help="add challenges from a JSON file (or - for stdin)")
     p.add_argument("file")
     p.set_defaults(func=cmd_import)
+
+    p = sub.add_parser("start", help="start the timer on a challenge")
+    p.add_argument("name")
+    p.set_defaults(func=cmd_start)
+
+    p = sub.add_parser("stop", help="stop the running timer")
+    p.set_defaults(func=cmd_stop)
     return parser
 
 
