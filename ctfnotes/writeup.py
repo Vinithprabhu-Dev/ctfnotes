@@ -1,6 +1,7 @@
 """Turn the notes for an event into Markdown writeups."""
 
 from . import challenges as ch
+from .timer import fmt
 
 
 def challenge_section(chal, include_flag=True):
@@ -8,6 +9,8 @@ def challenge_section(chal, include_flag=True):
              "- Category: %s" % chal["category"],
              "- Points: %d" % chal["points"],
              "- Status: %s" % chal["status"]]
+    if chal.get("seconds"):
+        lines.append("- Time spent: %s" % fmt(chal["seconds"]))
     if chal.get("tags"):
         lines.append("- Tags: %s" % ", ".join(chal["tags"]))
     if chal["status"] == "solved" and include_flag and chal["flag"]:
