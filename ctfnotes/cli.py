@@ -17,7 +17,7 @@ def _open():
 
 
 def cmd_init(args):
-    store.create(os.getcwd(), args.name)
+    store.create(os.getcwd(), args.name, args.flag_format)
     print("created event %r in %s" % (args.name, os.getcwd()))
 
 
@@ -42,6 +42,9 @@ def cmd_status(args):
 
 def cmd_solve(args):
     root, data = _open()
+    fmt = data.get("flag_format")
+    if fmt and not ch.flag_matches(fmt, args.flag.strip()):
+        print("ctfnotes: warning: flag does not match the format %s" % fmt, file=sys.stderr)
     chal = ch.solve(data, args.name, args.flag)
     store.save(root, data)
     print("solved %s (+%d)" % (chal["name"], chal["points"]))
@@ -105,6 +108,7 @@ def build_parser():
 
     p = sub.add_parser("init", help="start tracking an event in this directory")
     p.add_argument("name")
+    p.add_argument("--flag-format", help="for example 'picoCTF{...}', used to warn about typos")
     p.set_defaults(func=cmd_init)
 
     p = sub.add_parser("add", help="add a challenge")
