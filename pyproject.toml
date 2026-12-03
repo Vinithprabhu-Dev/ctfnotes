@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ctfnotes"
+version = "0.1.0"
+description = "Keep notes, flags and writeups for CTF challenges in plain files"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Vinith Prabhu" }]
+
+[project.scripts]
+ctfnotes = "ctfnotes.cli:main"
+
+[tool.setuptools]
+packages = ["ctfnotes"]
