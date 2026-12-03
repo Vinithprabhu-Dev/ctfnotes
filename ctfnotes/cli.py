@@ -8,7 +8,7 @@ import sys
 from . import __version__
 from . import challenges as ch
 from . import store
-from .writeup import event_report
+from .writeup import challenge_section, event_report
 
 
 def _open():
@@ -86,6 +86,18 @@ def cmd_report(args):
         sys.stdout.write(text)
 
 
+def cmd_writeup(args):
+    root, data = _open()
+    slug, chal = ch.get(data, args.name)
+    text = challenge_section(chal, include_flag=not args.no_flags)
+    folder = os.path.join(root, "writeups")
+    os.makedirs(folder, exist_ok=True)
+    target = os.path.join(folder, slug + ".md")
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    print("wrote %s" % os.path.relpath(target))
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog="ctfnotes", description="Notes, flags and writeups for CTF events.")
     parser.add_argument("--version", action="version", version="ctfnotes " + __version__)
@@ -134,6 +146,11 @@ def build_parser():
     p.add_argument("-o", "--output", help="write to a file instead of stdout")
     p.add_argument("--no-flags", action="store_true", help="leave flags out, for sharing")
     p.set_defaults(func=cmd_report)
+
+    p = sub.add_parser("writeup", help="write one challenge to writeups/<name>.md")
+    p.add_argument("name")
+    p.add_argument("--no-flags", action="store_true")
+    p.set_defaults(func=cmd_writeup)
     return parser
 
 
