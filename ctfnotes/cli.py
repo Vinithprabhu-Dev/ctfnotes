@@ -1,0 +1,153 @@
+"""Command line interface for ctfnotes."""
+
+import argparse
+import json
+import os
+import sys
+
+from . import __version__
+from . import challenges as ch
+from . import store
+from .writeup import event_report
+
+
+def _open():
+    root = store.find_root()
+    return root, store.load(root)
+
+
+def cmd_init(args):
+    store.create(os.getcwd(), args.name)
+    print("created event %r in %s" % (args.name, os.getcwd()))
+
+
+def cmd_add(args):
+    root, data = _open()
+    slug = ch.add(data, args.name, args.category, args.points)
+    store.save(root, data)
+    print("added %s" % slug)
+
+
+def cmd_note(args):
+    root, data = _open()
+    ch.add_note(data, args.name, " ".join(args.text))
+    store.save(root, data)
+
+
+def cmd_status(args):
+    root, data = _open()
+    ch.set_status(data, args.name, args.status)
+    store.save(root, data)
+
+
+def cmd_solve(args):
+    root, data = _open()
+    chal = ch.solve(data, args.name, args.flag)
+    store.save(root, data)
+    print("solved %s (+%d)" % (chal["name"], chal["points"]))
+
+
+def cmd_rm(args):
+    root, data = _open()
+    ch.remove(data, args.name)
+    store.save(root, data)
+
+
+def cmd_list(args):
+    _, data = _open()
+    rows = ch.listing(data, args.status, args.category)
+    if args.json:
+        print(json.dumps([dict(chal, slug=slug) for slug, chal in rows], indent=2))
+        return
+    for slug, chal in rows:
+        print("%-8s %-8s %5d  %s" % (chal["status"], chal["category"], chal["points"], slug))
+
+
+def cmd_stats(args):
+    _, data = _open()
+    result = ch.stats(data)
+    if args.json:
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return
+    for name in sorted(result["categories"]):
+        row = result["categories"][name]
+        print("%-10s %d/%d solved, %d/%d points" % (name, row["solved"], row["total"], row["earned"], row["points"]))
+    total = result["overall"]
+    print("%-10s %d/%d solved, %d/%d points" % ("total", total["solved"], total["total"], total["earned"], total["points"]))
+
+
+def cmd_report(args):
+    _, data = _open()
+    text = event_report(data, include_flags=not args.no_flags)
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as handle:
+            handle.write(text)
+    else:
+        sys.stdout.write(text)
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog="ctfnotes", description="Notes, flags and writeups for CTF events.")
+    parser.add_argument("--version", action="version", version="ctfnotes " + __version__)
+    sub = parser.add_subparsers(dest="command", metavar="<command>")
+
+    p = sub.add_parser("init", help="start tracking an event in this directory")
+    p.add_argument("name")
+    p.set_defaults(func=cmd_init)
+
+    p = sub.add_parser("add", help="add a challenge")
+    p.add_argument("name")
+    p.add_argument("-c", "--category", default="misc")
+    p.add_argument("-p", "--points", type=int, default=0)
+    p.set_defaults(func=cmd_add)
+
+    p = sub.add_parser("note", help="add a note to a challenge")
+    p.add_argument("name")
+    p.add_argument("text", nargs="+")
+    p.set_defaults(func=cmd_note)
+
+    p = sub.add_parser("status", help="set a challenge status")
+    p.add_argument("name")
+    p.add_argument("status", choices=ch.STATUSES)
+    p.set_defaults(func=cmd_status)
+
+    p = sub.add_parser("solve", help="record the flag and mark a challenge solved")
+    p.add_argument("name")
+    p.add_argument("flag")
+    p.set_defaults(func=cmd_solve)
+
+    p = sub.add_parser("rm", help="remove a challenge")
+    p.add_argument("name")
+    p.set_defaults(func=cmd_rm)
+
+    p = sub.add_parser("list", help="list challenges")
+    p.add_argument("--status", choices=ch.STATUSES)
+    p.add_argument("--category")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_list)
+
+    p = sub.add_parser("stats", help="solved counts and points per category")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_stats)
+
+    p = sub.add_parser("report", help="print a Markdown report of the event")
+    p.add_argument("-o", "--output", help="write to a file instead of stdout")
+    p.add_argument("--no-flags", action="store_true", help="leave flags out, for sharing")
+    p.set_defaults(func=cmd_report)
+    return parser
+
+
+def main(argv=None):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not getattr(args, "func", None):
+        parser.print_help()
+        return 0
+    try:
+        args.func(args)
+    except store.NotesError as exc:
+        print("ctfnotes: %s" % exc, file=sys.stderr)
+        return 1
+    except BrokenPipeError:
+        return 0
+    return 0
