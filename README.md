@@ -1,0 +1,56 @@
+# ctfnotes
+
+Keep notes, flags and writeups for a CTF event in one small file, from the
+command line. No dependencies, Python 3.10 or newer.
+
+[![tests](https://github.com/Vinithprabhu-Dev/ctfnotes/actions/workflows/tests.yml/badge.svg)](https://github.com/Vinithprabhu-Dev/ctfnotes/actions/workflows/tests.yml)
+
+## Install
+
+```
+git clone https://github.com/Vinithprabhu-Dev/ctfnotes
+cd ctfnotes
+pip install .
+```
+
+## Use
+
+```
+mkdir picoctf && cd picoctf
+ctfnotes init "picoCTF 2026"
+ctfnotes add "Baby RSA" -c crypto -p 100
+ctfnotes note "baby rsa" n is tiny, try factoring
+ctfnotes solve "baby rsa" "flag{example}"
+ctfnotes list
+ctfnotes stats
+ctfnotes report -o writeup.md
+ctfnotes report --no-flags -o shareable.md
+```
+
+Challenge names are matched case-insensitively, so `"Baby RSA"` and
+`baby-rsa` are the same challenge. Commands work from any subdirectory of the
+event folder. Data lives in `.ctfnotes/event.json`, written atomically.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `init NAME` | Start an event in the current directory |
+| `add NAME -c CATEGORY -p POINTS` | Add a challenge |
+| `note NAME TEXT...` | Add a note, moves `todo` to `working` |
+| `status NAME STATUS` | todo, working, solved or stuck |
+| `solve NAME FLAG` | Record the flag and mark solved |
+| `rm NAME` | Remove a challenge |
+| `list [--status S] [--category C] [--json]` | List challenges |
+| `stats [--json]` | Solved counts and points per category |
+| `report [-o FILE] [--no-flags]` | Markdown report of the whole event |
+
+## Tests
+
+```
+python3 -m unittest
+```
+
+## Licence
+
+MIT
