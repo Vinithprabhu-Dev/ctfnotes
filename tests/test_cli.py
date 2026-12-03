@@ -86,6 +86,15 @@ class CliTests(unittest.TestCase):
         _, _, err = self.run_cli("solve", "a", "picoCTF{right}")
         self.assertEqual(err, "")
 
+    def test_tag_and_filter(self):
+        self.run_cli("init", "Demo")
+        self.run_cli("add", "a")
+        self.run_cli("add", "b")
+        self.run_cli("tag", "a", "sqli", "login")
+        _, out, _ = self.run_cli("list", "--tag", "sqli")
+        self.assertIn(" a", out)
+        self.assertNotIn(" b", out)
+
     def test_rm(self):
         self.run_cli("init", "Demo")
         self.run_cli("add", "a")

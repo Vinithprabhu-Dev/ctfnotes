@@ -86,6 +86,19 @@ class ChallengeTests(unittest.TestCase):
         self.assertFalse(ch.flag_matches("picoCTF{...}", "picoCTF{abc"))
         self.assertTrue(ch.flag_matches("exact", "exact"))
 
+    def test_tags(self):
+        data = fresh()
+        ch.add(data, "a")
+        ch.add(data, "b")
+        ch.add_tags(data, "a", ["RSA", " rsa ", "small-n", ""])
+        self.assertEqual(data["challenges"]["a"]["tags"], ["rsa", "small-n"])
+        self.assertEqual([s for s, _ in ch.listing(data, tag="RSA")], ["a"])
+
+    def test_listing_old_files_without_tags(self):
+        data = fresh()
+        ch.add(data, "a")
+        self.assertEqual(ch.listing(data, tag="rsa"), [])
+
     def test_remove(self):
         data = fresh()
         ch.add(data, "a")

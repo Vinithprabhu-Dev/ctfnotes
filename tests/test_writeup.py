@@ -21,6 +21,11 @@ class WriteupTests(unittest.TestCase):
         self.assertIn("`flag{small_n}`", text)
         self.assertIn("n is tiny, factor it", text)
 
+    def test_tags_in_section(self):
+        data = sample()
+        ch.add_tags(data, "baby rsa", ["rsa", "small-n"])
+        self.assertIn("- Tags: rsa, small-n", challenge_section(data["challenges"]["baby-rsa"]))
+
     def test_flag_can_be_hidden(self):
         data = sample()
         self.assertNotIn("flag{", challenge_section(data["challenges"]["baby-rsa"], include_flag=False))
