@@ -7,7 +7,7 @@ import sys
 
 from . import __version__
 from . import challenges as ch
-from . import importer, store, timer
+from . import attach, importer, store, timer
 from .writeup import challenge_section, event_report
 
 
@@ -134,6 +134,13 @@ def cmd_stop(args):
     print("%s: +%s" % (label, timer.fmt(seconds)))
 
 
+def cmd_attach(args):
+    root, data = _open()
+    stored = attach.attach(root, data, args.name, args.file)
+    store.save(root, data)
+    print("attached as %s" % stored)
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog="ctfnotes", description="Notes, flags and writeups for CTF events.")
     parser.add_argument("--version", action="version", version="ctfnotes " + __version__)
@@ -205,6 +212,11 @@ def build_parser():
 
     p = sub.add_parser("stop", help="stop the running timer")
     p.set_defaults(func=cmd_stop)
+
+    p = sub.add_parser("attach", help="copy a file into the event and link it to a challenge")
+    p.add_argument("name")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_attach)
     return parser
 
 
