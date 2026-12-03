@@ -35,13 +35,15 @@ event folder. Data lives in `.ctfnotes/event.json`, written atomically.
 
 | Command | What it does |
 | --- | --- |
-| `init NAME` | Start an event in the current directory |
+| `init NAME [--flag-format F]` | Start an event; with a format like `picoCTF{...}`, `solve` warns on typos |
 | `add NAME -c CATEGORY -p POINTS` | Add a challenge |
 | `note NAME TEXT...` | Add a note, moves `todo` to `working` |
 | `status NAME STATUS` | todo, working, solved or stuck |
 | `solve NAME FLAG` | Record the flag and mark solved |
+| `tag NAME TAG...` | Add tags such as rsa or sqli |
+| `writeup NAME [--no-flags]` | Write one challenge to `writeups/<name>.md` |
 | `rm NAME` | Remove a challenge |
-| `list [--status S] [--category C] [--json]` | List challenges |
+| `list [--status S] [--category C] [--tag T] [--json]` | List challenges |
 | `stats [--json]` | Solved counts and points per category |
 | `report [-o FILE] [--no-flags]` | Markdown report of the whole event |
 
