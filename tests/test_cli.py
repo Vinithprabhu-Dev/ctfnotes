@@ -95,6 +95,16 @@ class CliTests(unittest.TestCase):
         self.assertIn(" a", out)
         self.assertNotIn(" b", out)
 
+    def test_import_command(self):
+        self.run_cli("init", "Demo")
+        with open("chals.json", "w") as handle:
+            json.dump([{"name": "A", "points": 5}, {"name": "B"}], handle)
+        code, out, _ = self.run_cli("import", "chals.json")
+        self.assertEqual(code, 0)
+        self.assertIn("added 2", out)
+        _, out, _ = self.run_cli("import", "chals.json")
+        self.assertIn("skipped 2", out)
+
     def test_rm(self):
         self.run_cli("init", "Demo")
         self.run_cli("add", "a")
