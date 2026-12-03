@@ -26,6 +26,11 @@ class WriteupTests(unittest.TestCase):
         ch.add_tags(data, "baby rsa", ["rsa", "small-n"])
         self.assertIn("- Tags: rsa, small-n", challenge_section(data["challenges"]["baby-rsa"]))
 
+    def test_time_in_section(self):
+        data = sample()
+        data["challenges"]["baby-rsa"]["seconds"] = 330
+        self.assertIn("- Time spent: 5m 30s", challenge_section(data["challenges"]["baby-rsa"]))
+
     def test_flag_can_be_hidden(self):
         data = sample()
         self.assertNotIn("flag{", challenge_section(data["challenges"]["baby-rsa"], include_flag=False))

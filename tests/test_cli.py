@@ -105,6 +105,16 @@ class CliTests(unittest.TestCase):
         _, out, _ = self.run_cli("import", "chals.json")
         self.assertIn("skipped 2", out)
 
+    def test_start_stop(self):
+        self.run_cli("init", "Demo")
+        self.run_cli("add", "a")
+        self.assertEqual(self.run_cli("start", "a")[0], 0)
+        self.assertEqual(self.run_cli("start", "a")[0], 1)
+        code, out, _ = self.run_cli("stop")
+        self.assertEqual(code, 0)
+        self.assertIn("a: +", out)
+        self.assertEqual(self.run_cli("stop")[0], 1)
+
     def test_rm(self):
         self.run_cli("init", "Demo")
         self.run_cli("add", "a")
