@@ -8,6 +8,8 @@ def challenge_section(chal, include_flag=True):
              "- Category: %s" % chal["category"],
              "- Points: %d" % chal["points"],
              "- Status: %s" % chal["status"]]
+    if chal.get("tags"):
+        lines.append("- Tags: %s" % ", ".join(chal["tags"]))
     if chal["status"] == "solved" and include_flag and chal["flag"]:
         lines.append("- Flag: `%s`" % chal["flag"])
     lines.append("")

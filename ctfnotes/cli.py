@@ -34,6 +34,12 @@ def cmd_note(args):
     store.save(root, data)
 
 
+def cmd_tag(args):
+    root, data = _open()
+    ch.add_tags(data, args.name, args.tags)
+    store.save(root, data)
+
+
 def cmd_status(args):
     root, data = _open()
     ch.set_status(data, args.name, args.status)
@@ -58,7 +64,7 @@ def cmd_rm(args):
 
 def cmd_list(args):
     _, data = _open()
-    rows = ch.listing(data, args.status, args.category)
+    rows = ch.listing(data, args.status, args.category, args.tag)
     if args.json:
         print(json.dumps([dict(chal, slug=slug) for slug, chal in rows], indent=2))
         return
@@ -122,6 +128,11 @@ def build_parser():
     p.add_argument("text", nargs="+")
     p.set_defaults(func=cmd_note)
 
+    p = sub.add_parser("tag", help="add tags such as rsa or sqli to a challenge")
+    p.add_argument("name")
+    p.add_argument("tags", nargs="+")
+    p.set_defaults(func=cmd_tag)
+
     p = sub.add_parser("status", help="set a challenge status")
     p.add_argument("name")
     p.add_argument("status", choices=ch.STATUSES)
@@ -139,6 +150,7 @@ def build_parser():
     p = sub.add_parser("list", help="list challenges")
     p.add_argument("--status", choices=ch.STATUSES)
     p.add_argument("--category")
+    p.add_argument("--tag")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_list)
 
