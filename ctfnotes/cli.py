@@ -7,7 +7,7 @@ import sys
 
 from . import __version__
 from . import challenges as ch
-from . import store
+from . import importer, store
 from .writeup import challenge_section, event_report
 
 
@@ -107,6 +107,18 @@ def cmd_writeup(args):
     print("wrote %s" % os.path.relpath(target))
 
 
+def cmd_import(args):
+    root, data = _open()
+    if args.file == "-":
+        text = sys.stdin.read()
+    else:
+        with open(args.file, encoding="utf-8") as handle:
+            text = handle.read()
+    added, skipped = importer.import_into(data, importer.parse(text))
+    store.save(root, data)
+    print("added %d, skipped %d already present" % (len(added), len(skipped)))
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog="ctfnotes", description="Notes, flags and writeups for CTF events.")
     parser.add_argument("--version", action="version", version="ctfnotes " + __version__)
@@ -167,6 +179,10 @@ def build_parser():
     p.add_argument("name")
     p.add_argument("--no-flags", action="store_true")
     p.set_defaults(func=cmd_writeup)
+
+    p = sub.add_parser("import", help="add challenges from a JSON file (or - for stdin)")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_import)
     return parser
 
 
