@@ -68,6 +68,17 @@ def add_note(data, name, text):
     return chal
 
 
+def add_tags(data, name, tags):
+    """Add lowercase tags, skipping duplicates. Old files without tags still work."""
+    _, chal = get(data, name)
+    current = chal.setdefault("tags", [])
+    for tag in tags:
+        tag = tag.strip().lower()
+        if tag and tag not in current:
+            current.append(tag)
+    return chal
+
+
 def remove(data, name):
     slug, chal = get(data, name)
     del data["challenges"][slug]
@@ -89,13 +100,15 @@ def stats(data):
     return {"categories": by_cat, "overall": overall}
 
 
-def listing(data, status=None, category=None):
+def listing(data, status=None, category=None, tag=None):
     """Challenges sorted by category then points (high first), optionally filtered."""
     rows = []
     for slug, chal in data["challenges"].items():
         if status and chal["status"] != status:
             continue
         if category and chal["category"] != category.lower():
+            continue
+        if tag and tag.lower() not in chal.get("tags", []):
             continue
         rows.append((slug, chal))
     return sorted(rows, key=lambda item: (item[1]["category"], -item[1]["points"], item[0]))
