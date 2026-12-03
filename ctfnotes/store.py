@@ -41,11 +41,13 @@ def path_for(root):
     return os.path.join(root, DIRNAME, FILENAME)
 
 
-def create(root, name):
+def create(root, name, flag_format=None):
     target = path_for(root)
     if os.path.exists(target):
         raise NotesError("an event already exists in %s" % root)
     data = {"event": name, "created": now(), "challenges": {}}
+    if flag_format:
+        data["flag_format"] = flag_format
     save(root, data)
     return data
 
