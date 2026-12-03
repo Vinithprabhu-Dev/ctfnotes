@@ -37,6 +37,15 @@ def set_status(data, name, status):
     return chal
 
 
+def flag_matches(flag_format, flag):
+    """Check a flag against a format like 'picoCTF{...}' where ... stands for any text."""
+    if "..." not in flag_format:
+        return flag == flag_format
+    prefix, _, suffix = flag_format.partition("...")
+    return (flag.startswith(prefix) and flag.endswith(suffix)
+            and len(flag) > len(prefix) + len(suffix))
+
+
 def solve(data, name, flag):
     flag = flag.strip()
     if not flag:
