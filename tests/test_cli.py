@@ -122,6 +122,18 @@ class CliTests(unittest.TestCase):
         _, out, _ = self.run_cli("list")
         self.assertEqual(out, "")
 
+    def test_search(self):
+        self.run_cli("init", "Demo")
+        self.run_cli("add", "Baby RSA", "-c", "crypto", "-p", "100")
+        self.run_cli("note", "baby rsa", "n", "is", "tiny")
+        code, out, _ = self.run_cli("search", "tiny")
+        self.assertEqual(code, 0)
+        self.assertIn("baby-rsa", out)
+        code, out, _ = self.run_cli("search", "zzz")
+        self.assertEqual(code, 1)
+        _, out, _ = self.run_cli("search", "--json", "crypto")
+        self.assertEqual(json.loads(out)[0]["matches"], ["category"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -62,6 +62,21 @@ def cmd_rm(args):
     store.save(root, data)
 
 
+def cmd_search(args):
+    _, data = _open()
+    rows = ch.search(data, " ".join(args.text))
+    if args.json:
+        print(json.dumps([{"slug": slug, "name": chal["name"], "matches": matches}
+                          for slug, chal, matches in rows], indent=2))
+        return 0
+    if not rows:
+        print("no challenges match")
+        return 1
+    for slug, chal, matches in rows:
+        print("%-24s %s" % (slug, ", ".join(matches)))
+    return 0
+
+
 def cmd_list(args):
     _, data = _open()
     rows = ch.listing(data, args.status, args.category, args.tag)
@@ -181,6 +196,11 @@ def build_parser():
     p.add_argument("name")
     p.set_defaults(func=cmd_rm)
 
+    p = sub.add_parser("search", help="find challenges by text in names, notes, tags or flags")
+    p.add_argument("text", nargs="+")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_search)
+
     p = sub.add_parser("list", help="list challenges")
     p.add_argument("--status", choices=ch.STATUSES)
     p.add_argument("--category")
@@ -227,7 +247,7 @@ def main(argv=None):
         parser.print_help()
         return 0
     try:
-        args.func(args)
+        return args.func(args) or 0
     except store.NotesError as exc:
         print("ctfnotes: %s" % exc, file=sys.stderr)
         return 1

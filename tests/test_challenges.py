@@ -105,6 +105,31 @@ class ChallengeTests(unittest.TestCase):
         ch.remove(data, "a")
         self.assertEqual(data["challenges"], {})
 
+    def test_search_finds_note_and_tag(self):
+        data = fresh()
+        ch.add(data, "Baby RSA", "crypto", 100)
+        ch.add_tags(data, "baby rsa", ["rsa"])
+        ch.add_note(data, "baby rsa", "n is tiny, try factoring")
+        ch.add(data, "Hidden", "stego", 50)
+        rows = ch.search(data, "factoring")
+        self.assertEqual([s for s, _, _ in rows], ["baby-rsa"])
+        self.assertEqual(rows[0][2], ["note: n is tiny, try factoring"])
+        rows = ch.search(data, "RSA")
+        self.assertEqual(rows[0][2], ["name", "tag rsa"])
+
+    def test_search_matches_flag(self):
+        data = fresh()
+        ch.add(data, "a")
+        ch.solve(data, "a", "flag{nice}")
+        self.assertEqual([m for _, _, m in ch.search(data, "nice")], [["flag"]])
+
+    def test_search_no_match_and_empty_query(self):
+        data = fresh()
+        ch.add(data, "a")
+        self.assertEqual(ch.search(data, "zzz"), [])
+        with self.assertRaises(NotesError):
+            ch.search(data, "  ")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- `search` command: find challenges by text in names, notes, tags or flags.
+
 ## 0.3.0
 - `import` challenges from JSON or a CTFd export.
 - `start` and `stop` timer, time shown in `list` and writeups.

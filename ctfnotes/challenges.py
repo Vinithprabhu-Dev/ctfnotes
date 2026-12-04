@@ -100,6 +100,36 @@ def stats(data):
     return {"categories": by_cat, "overall": overall}
 
 
+def search(data, query):
+    """Challenges whose name, category, tags, notes or flag contain the query.
+
+    Returns [(slug, chal, matches)] where matches lists what hit, such as
+    "name", "tag rsa" or "note: <text>". Matching is case-insensitive.
+    """
+    needle = query.strip().lower()
+    if not needle:
+        raise NotesError("search text is empty")
+    rows = []
+    for slug, chal in data["challenges"].items():
+        matches = []
+        if needle in chal["name"].lower() or needle in slug:
+            matches.append("name")
+        if needle in chal["category"].lower():
+            matches.append("category")
+        for tag in chal.get("tags", []):
+            if needle in tag:
+                matches.append("tag " + tag)
+        for note in chal.get("notes", []):
+            if needle in note["text"].lower():
+                matches.append("note: " + note["text"])
+        flag = chal.get("flag") or ""
+        if needle in flag.lower():
+            matches.append("flag")
+        if matches:
+            rows.append((slug, chal, matches))
+    return rows
+
+
 def listing(data, status=None, category=None, tag=None):
     """Challenges sorted by category then points (high first), optionally filtered."""
     rows = []
