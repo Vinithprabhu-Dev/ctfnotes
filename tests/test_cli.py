@@ -134,6 +134,26 @@ class CliTests(unittest.TestCase):
         _, out, _ = self.run_cli("search", "--json", "crypto")
         self.assertEqual(json.loads(out)[0]["matches"], ["category"])
 
+    def test_export(self):
+        self.run_cli("init", "Demo")
+        self.run_cli("add", "Baby RSA", "-c", "crypto", "-p", "100")
+        self.run_cli("solve", "baby rsa", "flag{n_is_tiny}")
+        code, out, _ = self.run_cli("export")
+        self.assertEqual(code, 0)
+        data = json.loads(out)
+        self.assertEqual(data["event"], "Demo")
+        self.assertEqual(data["challenges"]["baby-rsa"]["flag"], "flag{n_is_tiny}")
+
+    def test_export_to_file(self):
+        self.run_cli("init", "Demo")
+        self.run_cli("add", "a")
+        code, out, _ = self.run_cli("export", "-o", "backup.json")
+        self.assertEqual(code, 0)
+        self.assertIn("wrote backup.json", out)
+        with open("backup.json") as handle:
+            data = json.load(handle)
+        self.assertEqual(data["challenges"]["a"]["name"], "a")
+
 
 if __name__ == "__main__":
     unittest.main()
