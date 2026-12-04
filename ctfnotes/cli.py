@@ -135,6 +135,17 @@ def cmd_import(args):
     print("added %d, skipped %d already present" % (len(added), len(skipped)))
 
 
+def cmd_export(args):
+    root, data = _open()
+    text = json.dumps(data, indent=2) + "\n"
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        print("wrote %s" % args.output)
+    else:
+        print(text, end="")
+
+
 def cmd_start(args):
     root, data = _open()
     timer.start(data, args.name)
@@ -225,6 +236,10 @@ def build_parser():
     p = sub.add_parser("import", help="add challenges from a JSON file (or - for stdin)")
     p.add_argument("file")
     p.set_defaults(func=cmd_import)
+
+    p = sub.add_parser("export", help="dump the whole event as JSON (backup or sharing)")
+    p.add_argument("-o", "--output", help="write to this file instead of stdout")
+    p.set_defaults(func=cmd_export)
 
     p = sub.add_parser("start", help="start the timer on a challenge")
     p.add_argument("name")
