@@ -9,7 +9,8 @@ from .store import NotesError
 def parse(text):
     """Return a list of (name, category, points) from JSON text.
 
-    Accepts a bare list, {"challenges": [...]}, or CTFd's {"data": [...]}.
+    Accepts a bare list, {"challenges": [...]}, the {"challenges": {...}}
+    mapping written by `export`, or CTFd's {"data": [...]}.
     Each item needs a name; category defaults to misc, points may be
     called points or value.
     """
@@ -19,6 +20,9 @@ def parse(text):
         raise NotesError("not valid JSON: %s" % exc)
     if isinstance(raw, dict):
         raw = raw.get("challenges", raw.get("data"))
+    if isinstance(raw, dict):
+        # the shape written by `export`: challenges keyed by slug
+        raw = list(raw.values())
     if not isinstance(raw, list):
         raise NotesError("expected a list of challenges")
     found = []
