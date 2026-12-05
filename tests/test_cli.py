@@ -154,6 +154,26 @@ class CliTests(unittest.TestCase):
             data = json.load(handle)
         self.assertEqual(data["challenges"]["a"]["name"], "a")
 
+    def test_rename(self):
+        self.run_cli("init", "Demo")
+        self.run_cli("add", "Baby RSA", "-c", "crypto", "-p", "100")
+        self.run_cli("note", "baby rsa", "n", "is", "tiny")
+        self.run_cli("solve", "baby rsa", "flag{n_is_tiny}")
+        code, out, _ = self.run_cli("rename", "baby rsa", "Small RSA")
+        self.assertEqual(code, 0)
+        self.assertIn("baby-rsa -> small-rsa", out)
+        data = json.loads(self.run_cli("export")[1])
+        chal = data["challenges"]["small-rsa"]
+        self.assertEqual(chal["flag"], "flag{n_is_tiny}")
+        self.assertEqual(chal["notes"][0]["text"], "n is tiny")
+        self.assertEqual(chal["status"], "solved")
+
+    def test_rename_to_existing_fails(self):
+        self.run_cli("init", "Demo")
+        self.run_cli("add", "a")
+        self.run_cli("add", "b")
+        self.assertEqual(self.run_cli("rename", "a", "b")[0], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

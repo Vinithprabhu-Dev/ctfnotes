@@ -62,6 +62,16 @@ def cmd_rm(args):
     store.save(root, data)
 
 
+
+def cmd_rename(args):
+    root, data = _open()
+    old_slug, new_slug = ch.rename(data, args.old, args.new)
+    store.save(root, data)
+    if old_slug != new_slug:
+        print("renamed %s -> %s" % (old_slug, new_slug))
+    else:
+        print("renamed to %s" % data["challenges"][new_slug]["name"])
+
 def cmd_search(args):
     _, data = _open()
     rows = ch.search(data, " ".join(args.text))
@@ -206,6 +216,12 @@ def build_parser():
     p = sub.add_parser("rm", help="remove a challenge")
     p.add_argument("name")
     p.set_defaults(func=cmd_rm)
+
+
+    p = sub.add_parser("rename", help="rename a challenge, keeping its notes, flag and timer")
+    p.add_argument("old")
+    p.add_argument("new")
+    p.set_defaults(func=cmd_rename)
 
     p = sub.add_parser("search", help="find challenges by text in names, notes, tags or flags")
     p.add_argument("text", nargs="+")

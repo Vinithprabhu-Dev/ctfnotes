@@ -37,6 +37,17 @@ def set_status(data, name, status):
     return chal
 
 
+
+def rename(data, old, new):
+    old_slug, chal = get(data, old)
+    new_slug = slugify(new)
+    if new_slug != old_slug and new_slug in data["challenges"]:
+        raise NotesError("challenge %r already exists" % new)
+    chal["name"] = new.strip()
+    if new_slug != old_slug:
+        data["challenges"][new_slug] = data["challenges"].pop(old_slug)
+    return old_slug, new_slug
+
 def flag_matches(flag_format, flag):
     """Check a flag against a format like 'picoCTF{...}' where ... stands for any text."""
     if "..." not in flag_format:
