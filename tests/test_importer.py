@@ -17,6 +17,12 @@ class ImporterTests(unittest.TestCase):
     def test_challenges_key_and_defaults(self):
         self.assertEqual(importer.parse('{"challenges": [{"name": "C"}]}'), [("C", "misc", 0)])
 
+    def test_export_shape(self):
+        # what `export` writes: challenges as a mapping keyed by slug
+        text = json.dumps({"event": "Demo", "challenges": {
+            "baby-rsa": {"name": "Baby RSA", "category": "crypto", "points": 100}}})
+        self.assertEqual(importer.parse(text), [("Baby RSA", "crypto", 100)])
+
     def test_errors(self):
         for bad in ("nope", "3", '[{"category": "x"}]', '[{"name": "A", "points": -1}]',
                     '[{"name": "A", "points": "10"}]', '[{"name": "A", "points": true}]'):
