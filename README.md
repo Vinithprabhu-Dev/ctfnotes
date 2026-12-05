@@ -43,9 +43,11 @@ event folder. Data lives in `.ctfnotes/event.json`, written atomically.
 | `tag NAME TAG...` | Add tags such as rsa or sqli |
 | `writeup NAME [--no-flags]` | Write one challenge to `writeups/<name>.md` |
 | `import FILE` | Add challenges from JSON (plain list or CTFd export), skips existing |
+| `export [-o FILE]` | Dump the whole event as JSON, the counterpart to `import` |
 | `attach NAME FILE` | Copy a file into the event and link it in the writeup |
 | `start NAME` / `stop` | Time a challenge, shown in `list` and writeups |
 | `rm NAME` | Remove a challenge |
+| `rename OLD NEW` | Rename a challenge, keeping its notes, flag and timer |
 | `search TEXT... [--json]` | Find challenges by text in names, notes, tags or flags |
 | `list [--status S] [--category C] [--tag T] [--json]` | List challenges |
 | `stats [--json]` | Solved counts and points per category |
